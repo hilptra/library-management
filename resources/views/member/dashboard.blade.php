@@ -3,44 +3,32 @@
 @section('title', 'Beranda Member - Perpustakaan Kota')
 
 @section('content')
-    <div class="space-y-8 pt-2">
-
-        {{-- Flash Messages --}}
-        @if (session('success'))
-            <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold px-5 py-3 rounded-xl flex items-center justify-between shadow-2xs">
-                <span>{{ session('success') }}</span>
-            </div>
-        @endif
-        @if (session('error'))
-            <div class="bg-red-50 border border-red-200 text-red-800 text-sm font-semibold px-5 py-3 rounded-xl shadow-2xs">
-                {{ session('error') }}
-            </div>
-        @endif
+    <div class="space-y-6 sm:space-y-8 pt-1">
 
         {{-- 1. Hero Welcome Banner --}}
-        <div class="bg-linear-to-r from-[#1c5d37] via-[#2d834e] to-[#1c5d37] rounded-3xl p-6 lg:p-8 text-white shadow-md relative overflow-hidden">
-            <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-white/5 rounded-full blur-2xl pointer-events-none"></div>
-            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="bg-white rounded-2xl p-5 sm:p-6 lg:p-7 shadow-xs border border-slate-100/90 relative overflow-hidden">
+            <div class="absolute inset-0 bg-linear-to-r from-emerald-50/70 via-white to-white dark:from-emerald-950/40 dark:via-transparent dark:to-transparent pointer-events-none"></div>
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6">
                 <div>
-                    <span class="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-md text-white text-xs font-bold px-3 py-1 rounded-full mb-3 border border-white/20">
-                        <span class="w-2 h-2 bg-emerald-300 rounded-full animate-pulse"></span>
+                    <span class="inline-flex items-center gap-1.5 bg-[#dcfce7] text-[#166534] text-xs font-bold px-3 py-1 rounded-full mb-3 border border-emerald-200/70">
+                        <span class="w-2 h-2 bg-[#409a63] rounded-full animate-pulse"></span>
                         Anggota Aktif Perpustakaan
                     </span>
-                    <h1 class="text-2xl lg:text-3xl font-extrabold tracking-tight">Halo, {{ Auth::user()->name }}! 👋</h1>
-                    <p class="text-emerald-100 text-xs sm:text-sm font-medium mt-1.5 max-w-2xl leading-relaxed">
+                    <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-slate-900">Halo, {{ Auth::user()->name }}!</h1>
+                    <p class="text-slate-500 text-xs sm:text-sm font-medium mt-1.5 max-w-2xl leading-relaxed">
                         Selamat datang di dashboard perpustakaan digital. Pantau status peminjaman buku Anda, temukan koleksi terbaru, dan simpan buku favorit Anda secara online.
                     </p>
                 </div>
 
                 {{-- Quick Stats Badges --}}
-                <div class="flex items-center gap-3 shrink-0">
-                    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 text-center min-w-22.5">
-                        <span class="block text-2xl font-black text-white">{{ $activeLoans->count() }}</span>
-                        <span class="text-[11px] font-semibold text-emerald-100">Dipinjam</span>
+                <div class="grid grid-cols-2 sm:flex items-center gap-3 shrink-0">
+                    <div class="bg-[#f4f9f6] rounded-2xl px-4 py-3.5 border border-emerald-100/80 text-center min-w-24">
+                        <span class="block text-2xl font-black text-[#166534] leading-none">{{ $activeLoans->count() }}</span>
+                        <span class="block text-[11px] font-semibold text-slate-500 mt-1">Dipinjam</span>
                     </div>
-                    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 text-center min-w-22.5">
-                        <span class="block text-2xl font-black text-white">{{ $wishlistBooks->count() }}</span>
-                        <span class="text-[11px] font-semibold text-emerald-100">Wishlist</span>
+                    <div class="bg-[#f4f9f6] rounded-2xl px-4 py-3.5 border border-emerald-100/80 text-center min-w-24">
+                        <span class="block text-2xl font-black text-[#166534] leading-none">{{ $wishlistBooks->count() }}</span>
+                        <span class="block text-[11px] font-semibold text-slate-500 mt-1">Wishlist</span>
                     </div>
                 </div>
             </div>
@@ -229,9 +217,9 @@
                     </p>
                 </div>
 
-                <div class="bg-linear-to-br from-blue-50/90 to-indigo-50/80 p-4 rounded-2xl border border-blue-100 space-y-2">
-                    <div class="flex items-center gap-2 text-blue-800 font-bold text-xs">
-                        <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="bg-linear-to-br from-blue-50/90 to-indigo-50/80 dark:from-blue-950/35 dark:to-slate-900/60 p-4 rounded-2xl border border-blue-100 dark:border-blue-900/40 space-y-2">
+                    <div class="flex items-center gap-2 text-blue-800 dark:text-blue-300 font-bold text-xs">
+                        <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                         <span>Pengembalian & Aturan Sirkulasi</span>
@@ -241,9 +229,9 @@
                     </p>
                 </div>
 
-                <div class="bg-linear-to-br from-amber-50/90 to-orange-50/80 p-4 rounded-2xl border border-amber-100 space-y-2">
-                    <div class="flex items-center gap-2 text-amber-800 font-bold text-xs">
-                        <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="bg-linear-to-br from-amber-50/90 to-orange-50/80 dark:from-amber-950/35 dark:to-slate-900/60 p-4 rounded-2xl border border-amber-100 dark:border-amber-900/40 space-y-2">
+                    <div class="flex items-center gap-2 text-amber-800 dark:text-amber-300 font-bold text-xs">
+                        <svg class="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
                         </svg>
                         <span>Agenda Literasi Mingguan</span>
@@ -276,15 +264,15 @@
                 </a>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
                 @foreach ($latestBooks as $book)
                     @php
                         $avail = $book->copies ? $book->copies->where('status', 'available')->count() : 0;
                     @endphp
-                    <div class="bg-white rounded-2xl p-3.5 shadow-2xs border border-slate-100/90 hover:shadow-lg hover:border-emerald-300 transition-all duration-300 flex flex-col justify-between group">
+                    <div class="relative bg-white rounded-2xl p-3 sm:p-3.5 shadow-2xs border border-slate-100/90 hover:shadow-lg hover:border-emerald-300 transition-all duration-300 flex flex-col justify-between group">
                         <div>
                             {{-- Cover --}}
-                            <div class="relative rounded-xl overflow-hidden bg-slate-50 mb-3 aspect-3/4 flex items-center justify-center border border-slate-100 shadow-2xs">
+                            <div class="relative rounded-xl overflow-hidden bg-slate-50 mb-3 h-40 sm:h-auto sm:aspect-3/4 flex items-center justify-center border border-slate-100 shadow-2xs">
                                 @if ($book->cover_image)
                                     <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                 @else
@@ -305,7 +293,7 @@
                                 {{ $book->categories->first()->name ?? 'Umum' }}
                             </p>
                             <h3 class="font-bold text-xs text-slate-900 group-hover:text-[#409a63] transition-colors line-clamp-2 leading-tight">
-                                <a href="{{ route('member.books.show', $book) }}">{{ $book->title }}</a>
+                                <a href="{{ route('member.books.show', $book) }}" class="after:absolute after:inset-0">{{ $book->title }}</a>
                             </h3>
                             <p class="text-[11px] text-slate-500 mt-0.5 truncate">{{ $book->author }}</p>
 

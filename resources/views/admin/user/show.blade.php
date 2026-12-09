@@ -42,9 +42,9 @@
     <div class="bg-white rounded-2xl p-6 shadow-xs">
         <h2 class="font-bold mb-4">Riwayat Peminjaman</h2>
         @forelse ($user->loans as $loan)
-            <div class="flex justify-between items-center py-2 border-b text-sm">
-                <span>{{ $loan->bookCopy->book->title }}</span>
-                <span class="px-2 py-1 rounded text-xs {{ $loan->statusBadgeClass() }}">{{ ucfirst($loan->status) }}</span>
+            <div class="flex justify-between items-center gap-3 py-2.5 border-b border-slate-100 text-sm">
+                <span class="font-medium text-slate-800 truncate">{{ $loan->bookCopy?->book?->title ?? '-' }}</span>
+                <x-loan-status-badge :status="$loan->status" class="shrink-0" />
             </div>
         @empty
             <p class="text-sm text-gray-400">Belum ada riwayat peminjaman.</p>

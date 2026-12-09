@@ -6,6 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>@yield('title', 'City Library - Perpustakaan Kota')</title>
+    <script>
+        if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -86,18 +91,26 @@
                     </a>
                 @endauth
 
-                {{-- Globe icon --}}
-                <div class="w-8 h-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer"
+                {{-- Dark Mode Toggle --}}
+                <button type="button"
+                    x-data="{ dark: document.documentElement.classList.contains('dark') }"
+                    @theme-changed.window="dark = $event.detail.dark"
+                    @click="window.toggleTheme()"
+                    class="w-8 h-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer"
                     :class="(scrolled || !isHome) ?
-                    'border-slate-200 bg-white text-slate-500 hover:text-[#1b5e37] hover:border-emerald-300' :
+                    'border-slate-200 bg-white text-slate-500 hover:text-[#1b5e37] hover:border-emerald-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:text-emerald-400' :
                     'border-white/30 bg-white/20 backdrop-blur-md text-white hover:bg-white/30'"
-                    title="Bahasa / Pengaturan">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    :title="dark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'"
+                    aria-label="Toggle Dark Mode">
+                    <svg x-show="!dark" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9">
-                        </path>
+                            d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
                     </svg>
-                </div>
+                    <svg x-show="dark" x-cloak class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                </button>
 
                 {{-- Mobile Hamburger Button --}}
                 <button type="button" @click="mobileMenuOpen = !mobileMenuOpen"
@@ -149,14 +162,14 @@
     </main>
 
     {{-- Footer --}}
-    <footer class="bg-[#e4efe8] border-t border-emerald-100/80 py-8 px-6 lg:px-12 text-slate-600 text-xs">
+    <footer class="bg-[#e4efe8] border-t border-emerald-100/80 py-6 sm:py-8 px-4 sm:px-6 lg:px-12 text-slate-600 text-xs">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-            <div>
+            <div class="text-center md:text-left">
                 <p class="font-bold text-[#1b5e37] text-sm mb-1">City Library</p>
                 <p class="text-slate-500 text-[11px]">&copy; {{ date('Y') }} City Library. A living room for the
                     city.</p>
             </div>
-            <div class="flex flex-wrap items-center justify-center gap-6 text-[11px] text-slate-500">
+            <div class="flex flex-wrap items-center justify-center md:justify-end gap-x-5 gap-y-2 text-[11px] text-slate-500">
                 <a href="#" class="hover:text-[#1b5e37] transition-colors">Privacy Policy</a>
                 <a href="#" class="hover:text-[#1b5e37] transition-colors">Terms of Service</a>
                 <a href="#" class="hover:text-[#1b5e37] transition-colors">Accessibility</a>

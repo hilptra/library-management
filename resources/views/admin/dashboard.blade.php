@@ -13,14 +13,14 @@
                     Perpustakaan Kota.</p>
             </div>
             <div>
-                <button
-                    class="bg-[#dcfce7] text-[#166534] hover:bg-[#bbf7d0] font-semibold text-xs px-3.5 py-2 rounded-xl flex items-center gap-2 transition-colors shadow-2xs">
+                <span
+                    class="bg-[#dcfce7] text-[#166534] font-semibold text-xs px-3.5 py-2 rounded-xl inline-flex items-center gap-2 shadow-2xs border border-emerald-200/60">
                     <svg class="w-4 h-4 text-[#166534]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                     </svg>
-                    <span>Hari Ini</span>
-                </button>
+                    <span>Hari Ini · {{ now()->format('d M Y') }}</span>
+                </span>
             </div>
         </div>
 

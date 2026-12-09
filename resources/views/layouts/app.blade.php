@@ -6,6 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>@yield('title', 'Perpustakaan Kota')</title>
+    <script>
+        if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
     <style>
         [x-cloak] {
             display: none !important;
@@ -32,7 +37,7 @@
 
         {{-- Sidebar Layout (Independently Scrollable, Compact / Minimized mode support) --}}
         <aside
-            class="fixed md:static inset-y-0 left-0 z-40 bg-[#f4f9f6] border-r border-emerald-100/70 flex flex-col justify-between shrink-0 h-screen overflow-y-auto transition-all duration-300 ease-in-out"
+            class="fixed md:static inset-y-0 left-0 z-50 md:z-auto bg-[#f4f9f6] border-r border-emerald-100/70 flex flex-col justify-between shrink-0 h-screen overflow-y-auto transition-all duration-300 ease-in-out"
             :class="{
                 'translate-x-0': mobileSidebarOpen,
                 '-translate-x-full md:translate-x-0': !mobileSidebarOpen,
@@ -59,8 +64,9 @@
                         </div>
                     </div>
                     {{-- Close button for mobile --}}
-                    <button @click="mobileSidebarOpen = false"
-                        class="md:hidden text-slate-400 hover:text-slate-600 p-1">
+                    <button type="button" @click="mobileSidebarOpen = false"
+                        aria-label="Tutup Menu Navigasi"
+                        class="md:hidden text-slate-400 hover:text-slate-600 p-2 min-h-10 min-w-10 flex items-center justify-center rounded-xl">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M6 18L18 6M6 6l12 12" />
@@ -153,10 +159,13 @@
 
                         {{-- Laporan --}}
                         <a href="{{ route('admin.reports.index') }}" :title="!sidebarOpen ? 'Laporan' : ''"
-                            class="flex items-center gap-3 py-2.5 rounded-xl text-slate-600 hover:bg-emerald-100/50 hover:text-slate-900 transition-colors"
+                            class="flex items-center gap-3 py-2.5 rounded-xl transition-colors relative {{ request()->routeIs('admin.reports.*') ? 'bg-[#dcfce7] text-[#166534] font-bold shadow-2xs' : 'text-slate-600 hover:bg-emerald-100/50 hover:text-slate-900' }}"
                             :class="sidebarOpen ? 'px-3.5' : 'justify-center px-0'">
-                            <svg class="w-5 h-5 shrink-0 text-slate-500" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
+                            @if (request()->routeIs('admin.reports.*'))
+                                <span class="absolute left-0 top-2 bottom-2 w-1 bg-[#16a34a] rounded-r-full"></span>
+                            @endif
+                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('admin.reports.*') ? 'text-[#16a34a]' : 'text-slate-500' }}"
+                                fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                             </svg>
@@ -166,10 +175,13 @@
 
                         {{-- Pengaturan --}}
                         <a href="{{ route('admin.settings.index') }}" :title="!sidebarOpen ? 'Pengaturan' : ''"
-                            class="flex items-center gap-3 py-2.5 rounded-xl text-slate-600 hover:bg-emerald-100/50 hover:text-slate-900 transition-colors"
+                            class="flex items-center gap-3 py-2.5 rounded-xl transition-colors relative {{ request()->routeIs('admin.settings.*') ? 'bg-[#dcfce7] text-[#166534] font-bold shadow-2xs' : 'text-slate-600 hover:bg-emerald-100/50 hover:text-slate-900' }}"
                             :class="sidebarOpen ? 'px-3.5' : 'justify-center px-0'">
-                            <svg class="w-5 h-5 shrink-0 text-slate-500" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
+                            @if (request()->routeIs('admin.settings.*'))
+                                <span class="absolute left-0 top-2 bottom-2 w-1 bg-[#16a34a] rounded-r-full"></span>
+                            @endif
+                            <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('admin.settings.*') ? 'text-[#16a34a]' : 'text-slate-500' }}"
+                                fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -290,16 +302,16 @@
                     </a>
                 @endif
 
-                <a href="#" :title="!sidebarOpen ? 'Bantuan' : ''"
+                <a href="{{ route('public.books.index') }}" :title="!sidebarOpen ? 'Katalog Publik' : ''"
                     class="flex items-center gap-3 py-2 rounded-xl text-slate-600 hover:bg-emerald-100/50 hover:text-slate-900 transition-colors"
                     :class="sidebarOpen ? 'px-3.5' : 'justify-center px-0'">
                     <svg class="w-5 h-5 shrink-0 text-slate-500" fill="none" stroke="currentColor"
                         viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
                     </svg>
                     <span x-show="sidebarOpen" x-transition.opacity.duration.200ms
-                        class="whitespace-nowrap">Bantuan</span>
+                        class="whitespace-nowrap">Katalog Publik</span>
                 </a>
 
                 <form method="POST" action="/logout" class="block">
@@ -325,11 +337,12 @@
 
             {{-- Top Navbar --}}
             <header
-                class="relative z-40 py-4 px-6 lg:px-8 bg-[#edf6f1]/90 backdrop-blur-md border-b border-emerald-100/40 flex flex-col sm:flex-row items-center justify-between gap-4 shrink-0">
+                class="relative z-30 py-3.5 px-4 sm:px-6 lg:px-8 bg-[#edf6f1]/95 backdrop-blur-md flex items-center justify-between gap-4 shrink-0">
 
                 <div class="flex items-center gap-3">
                     {{-- Sidebar Toggle Button Desktop --}}
-                    <button @click="sidebarOpen = !sidebarOpen"
+                    <button type="button" @click="sidebarOpen = !sidebarOpen"
+                        aria-label="Minimize atau Maximize Sidebar"
                         class="hidden md:flex items-center justify-center p-2 rounded-xl text-slate-600 hover:text-emerald-800 hover:bg-emerald-100/60 transition-colors"
                         title="Minimize / Maximize Sidebar">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -339,8 +352,10 @@
                     </button>
 
                     {{-- Sidebar Toggle Button Mobile --}}
-                    <button @click="mobileSidebarOpen = !mobileSidebarOpen"
-                        class="flex md:hidden items-center justify-center p-2 rounded-xl text-slate-600 hover:text-emerald-800 hover:bg-emerald-100/60 transition-colors"
+                    <button type="button" @click="mobileSidebarOpen = !mobileSidebarOpen"
+                        @keydown.escape.window="mobileSidebarOpen = false"
+                        aria-label="Buka Menu Navigasi"
+                        class="flex md:hidden items-center justify-center p-2 min-h-10 min-w-10 rounded-xl text-slate-600 hover:text-emerald-800 hover:bg-emerald-100/60 transition-colors"
                         title="Buka Menu Navigasi">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -363,12 +378,31 @@
                 </div>
 
                 {{-- Header Right User Controls --}}
-                <div class="flex items-center gap-4 self-end sm:self-center">
+                <div class="flex items-center gap-2.5">
+
+                    {{-- Dark Mode Toggle --}}
+                    <button type="button"
+                        x-data="{ dark: document.documentElement.classList.contains('dark') }"
+                        @theme-changed.window="dark = $event.detail.dark"
+                        @click="window.toggleTheme()"
+                        class="p-2 text-slate-600 hover:text-emerald-700 rounded-xl hover:bg-emerald-50 dark:text-slate-300 dark:hover:text-emerald-400 dark:hover:bg-slate-800 transition-colors"
+                        :title="dark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'"
+                        aria-label="Toggle Dark Mode">
+                        <svg x-show="!dark" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                        <svg x-show="dark" x-cloak class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                    </button>
 
                     {{-- Notification Bell --}}
-                    <div x-data="{ notifOpen: false }" class="relative">
-                        <button @click="notifOpen = !notifOpen"
-                            class="relative p-2 text-slate-600 hover:text-emerald-700 rounded-xl hover:bg-emerald-50 transition-colors"
+                    <div x-data="{ notifOpen: false }" @keydown.escape.window="notifOpen = false" class="relative">
+                        <button type="button" @click="notifOpen = !notifOpen"
+                            aria-label="Buka Notifikasi"
+                            class="relative p-2 min-h-10 min-w-10 flex items-center justify-center text-slate-600 hover:text-emerald-700 rounded-xl hover:bg-emerald-50 transition-colors"
                             title="Notifikasi">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -508,7 +542,7 @@
             </header>
 
             {{-- Main Content Area (Independent Scrollable Container: flex-1 overflow-y-auto) --}}
-            <main class="flex-1 overflow-y-auto px-6 lg:px-8 py-6">
+            <main class="flex-1 overflow-y-auto overflow-x-hidden px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
                 @yield('content')
             </main>
 

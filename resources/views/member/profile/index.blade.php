@@ -89,7 +89,7 @@
         </div>
 
         {{-- Stats Cards Grid --}}
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {{-- Total Peminjaman --}}
             <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-100/90 flex items-center justify-between">
                 <div>

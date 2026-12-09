@@ -20,8 +20,10 @@
 @endphp
 
 <div x-show="{{ $openVar }}" x-cloak
+    @keydown.escape.window="{{ $openVar }} = false"
+    role="dialog" aria-modal="true"
     class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl p-6 sm:p-8 w-full max-w-md shadow-xl border border-slate-100 space-y-4"
+    <div class="bg-white rounded-2xl p-6 sm:p-8 w-full max-w-md max-h-[90vh] overflow-y-auto shadow-xl border border-slate-100 space-y-4"
         @click.outside="{{ $openVar }} = false">
         <div class="flex items-start gap-4">
             <div class="p-3 rounded-2xl {{ $iconWrapClass }} shrink-0">

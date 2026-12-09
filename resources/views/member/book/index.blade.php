@@ -46,8 +46,8 @@
         {{-- Search & Filter --}}
         <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-xs border border-slate-100/90">
             <form method="GET" class="space-y-4">
-                <div class="flex flex-col sm:flex-row gap-3">
-                    <div class="relative flex-1">
+                <div class="flex flex-row items-center gap-2 sm:gap-3">
+                    <div class="relative flex-1 min-w-0">
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -56,18 +56,18 @@
                         </div>
                         <input type="text" name="search" value="{{ request('search') }}"
                             placeholder="Cari judul buku atau penulis..."
-                            class="w-full pl-10 pr-4 py-2.5 bg-slate-50/50 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 focus:bg-white transition-all">
+                            class="w-full pl-10 pr-3 sm:pr-4 py-2.5 bg-slate-50/50 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 focus:bg-white transition-all">
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2 shrink-0">
                         <button type="submit"
-                            class="bg-[#409a63] hover:bg-[#348353] text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-2xs hover:shadow-xs flex items-center justify-center gap-2 transition-all">
+                            class="bg-[#409a63] hover:bg-[#348353] text-white font-bold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-xl shadow-2xs hover:shadow-xs flex items-center justify-center gap-2 transition-all">
                             <span>Cari</span>
                         </button>
 
                         @if (request('search') || request('categories'))
                             <a href="{{ route('member.books.index') }}"
-                                class="border border-slate-200 text-slate-600 hover:bg-slate-50 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-colors">
+                                class="border border-slate-200 text-slate-600 hover:bg-slate-50 font-bold text-xs sm:text-sm px-3 sm:px-4 py-2.5 rounded-xl transition-colors">
                                 Reset
                             </a>
                         @endif
@@ -114,18 +114,18 @@
                 </a>
             </div>
         @else
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
                 @foreach ($books as $book)
                     @php
                         $availableCount = $book->copies ? $book->copies->where('status', 'available')->count() : 0;
                         $totalCopies = $book->copies ? $book->copies->count() : 0;
                     @endphp
                     <div
-                        class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100/90 hover:shadow-lg hover:border-emerald-200 transition-all duration-300 flex flex-col justify-between group relative">
+                        class="bg-white rounded-2xl p-3 sm:p-4 shadow-xs border border-slate-100/90 hover:shadow-lg hover:border-emerald-200 transition-all duration-300 flex flex-col justify-between group relative">
                         <div>
                             {{-- Cover Container with Wishlist & Status Badges --}}
                             <div
-                                class="relative rounded-xl overflow-hidden bg-slate-50 mb-3.5 aspect-3/4 flex items-center justify-center border border-slate-100 shadow-2xs">
+                                class="relative rounded-xl overflow-hidden bg-slate-50 mb-3 h-40 sm:h-auto sm:aspect-3/4 flex items-center justify-center border border-slate-100 shadow-2xs">
                                 @if ($book->cover_image)
                                     <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->title }}"
                                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
@@ -183,7 +183,7 @@
 
                                 <h2
                                     class="font-bold text-sm text-slate-900 group-hover:text-[#409a63] transition-colors line-clamp-2 leading-snug">
-                                    <a href="{{ route('member.books.show', $book) }}">
+                                    <a href="{{ route('member.books.show', $book) }}" class="after:absolute after:inset-0">
                                         {{ $book->title }}
                                     </a>
                                 </h2>

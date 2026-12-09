@@ -138,7 +138,7 @@
         <x-confirm-modal
             open-var="cancelModalOpen"
             action-var="cancelAction"
-            message-expr="'Apakah Anda yakin ingin membatalkan pengajuan peminjaman untuk buku \'' + bookTitle + '\'?'"
+            message-expr="`Apakah Anda yakin ingin membatalkan pengajuan peminjaman untuk buku \u0027${bookTitle}\u0027?`"
             title="Batalkan Peminjaman"
             variant="rose"
             cancel-label="Tidak, Kembali"

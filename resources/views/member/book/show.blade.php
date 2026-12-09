@@ -35,7 +35,7 @@
                 {{-- Cover Image --}}
                 <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-100/80">
                     <div
-                        class="rounded-xl overflow-hidden bg-linear-to-br from-emerald-50 via-teal-50/40 to-emerald-100 flex items-center justify-center">
+                        class="max-w-[200px] sm:max-w-[240px] lg:max-w-none mx-auto rounded-xl overflow-hidden bg-linear-to-br from-emerald-50 via-teal-50/40 to-emerald-100 flex items-center justify-center">
                         @if ($book->cover_image)
                             <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->title }}"
                                 class="w-full h-auto object-contain rounded-xl">

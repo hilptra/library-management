@@ -44,18 +44,6 @@
             </div>
         </div>
 
-        {{-- Flash Messages --}}
-        @if (session('success'))
-            <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold px-5 py-3 rounded-xl flex items-center justify-between">
-                <span>{{ session('success') }}</span>
-            </div>
-        @endif
-        @if (session('error'))
-            <div class="bg-red-50 border border-red-200 text-red-800 text-sm font-semibold px-5 py-3 rounded-xl">
-                {{ session('error') }}
-            </div>
-        @endif
-
         {{-- Wishlist Items Grid or Empty State --}}
         @if ($books->isEmpty())
             <div class="bg-white rounded-2xl p-12 text-center border border-slate-100/90 shadow-xs max-w-lg mx-auto my-8">
@@ -78,16 +66,16 @@
                 </a>
             </div>
         @else
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
                 @foreach ($books as $book)
                     @php
                         $availableCount = $book->copies ? $book->copies->where('status', 'available')->count() : 0;
                         $totalCopies = $book->copies ? $book->copies->count() : 0;
                     @endphp
-                    <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-100/90 hover:shadow-lg hover:border-emerald-200 transition-all duration-300 flex flex-col justify-between group relative">
+                    <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-xs border border-slate-100/90 hover:shadow-lg hover:border-emerald-200 transition-all duration-300 flex flex-col justify-between group relative">
                         <div>
                             {{-- Cover Container with Wishlist & Status Badges --}}
-                            <div class="relative rounded-xl overflow-hidden bg-slate-50 mb-3.5 aspect-3/4 flex items-center justify-center border border-slate-100 shadow-2xs">
+                            <div class="relative rounded-xl overflow-hidden bg-slate-50 mb-3 h-40 sm:h-auto sm:aspect-3/4 flex items-center justify-center border border-slate-100 shadow-2xs">
                                 @if ($book->cover_image)
                                     <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->title }}"
                                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
@@ -139,7 +127,7 @@
                                 </div>
 
                                 <h2 class="font-bold text-sm text-slate-900 group-hover:text-[#409a63] transition-colors line-clamp-2 leading-snug">
-                                    <a href="{{ route('member.books.show', $book) }}">
+                                    <a href="{{ route('member.books.show', $book) }}" class="after:absolute after:inset-0">
                                         {{ $book->title }}
                                     </a>
                                 </h2>
@@ -166,7 +154,7 @@
                         </div>
 
                         {{-- Action Buttons --}}
-                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2">
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2 relative z-10">
                             <a href="{{ route('member.books.show', $book) }}"
                                 class="flex-1 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs py-2 px-3 rounded-xl border border-slate-200 text-center transition-colors">
                                 Detail

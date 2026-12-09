@@ -18,7 +18,7 @@
 
         {{-- Bottom Smooth Gradient Fading to Page Background (#ebf4ef) --}}
         <div
-            class="absolute inset-x-0 bottom-0 h-64 sm:h-80 lg:h-96 bg-linear-to-t from-[#ebf4ef] via-[#ebf4ef]/70 to-transparent pointer-events-none">
+            class="absolute inset-x-0 bottom-0 h-64 sm:h-80 lg:h-96 bg-linear-to-t from-[#ebf4ef] via-[#ebf4ef]/70 dark:from-[#0b1215] dark:via-[#0b1215]/70 to-transparent pointer-events-none">
         </div>
 
         {{-- Content inside Hero --}}
