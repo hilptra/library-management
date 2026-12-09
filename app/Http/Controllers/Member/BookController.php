@@ -14,25 +14,12 @@ class BookController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Book::with('categories', 'copies')
-            ->withAvg('reviews', 'rating')
-            ->withCount('reviews');
+        $books = Book::withCatalogStats()
+            ->filter($request->input('search'), (array) $request->input('categories', []))
+            ->latest()
+            ->paginate(10)
+            ->appends($request->query());
 
-        if ($request->filled('search')) {
-            $query->where(function ($q) use ($request) {
-                $q->where('title', 'like', '%'.$request->search.'%')
-                    ->orWhere('author', 'like', '%'.$request->search.'%')
-                    ->orWhere('publisher', 'like', '%'.$request->search.'%');
-            });
-        }
-
-        if ($request->filled('categories')) {
-            $query->whereHas('categories', function ($q) use ($request) {
-                $q->whereIn('categories.id', $request->categories);
-            });
-        }
-
-        $books = $query->latest()->paginate(10)->appends($request->query());
         $categories = Category::orderBy('name')->get();
         $wishlistedBookIds = Auth::user()->wishlistedBooks()->pluck('books.id')->all();
 
@@ -54,13 +41,11 @@ class BookController extends Controller
         $myReview = Review::where('user_id', Auth::id())->where('book_id', $book->id)->first();
         $isWishlisted = Auth::user()->wishlistedBooks()->where('books.id', $book->id)->exists();
 
-        $relatedBooks = Book::whereHas('categories', function ($q) use ($book) {
+        $relatedBooks = Book::with(['categories', 'copies'])
+            ->whereHas('categories', function ($q) use ($book) {
                 $q->whereIn('categories.id', $book->categories->pluck('id'));
             })
             ->where('id', '!=', $book->id)
-            ->with('categories', 'copies')
-            ->withAvg('reviews', 'rating')
-            ->withCount('reviews')
             ->take(3)
             ->get();
 

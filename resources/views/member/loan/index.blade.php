@@ -100,19 +100,7 @@
                                     @endif
                                 </td>
                                 <td class="py-3.5 px-4 text-slate-500 text-xs">
-                                    @php
-                                        $statusLabels = [
-                                            'pending' => 'Menunggu Persetujuan',
-                                            'borrowed' => 'Dipinjam',
-                                            'returned' => 'Dikembalikan',
-                                            'rejected' => 'Ditolak',
-                                            'cancelled' => 'Dibatalkan',
-                                        ];
-                                    @endphp
-                                    <span
-                                        class="px-3 py-1 rounded-full text-xs font-bold inline-block {{ $loan->statusBadgeClass() }}">
-                                        {{ $statusLabels[$loan->status] ?? ucfirst($loan->status) }}
-                                    </span>
+                                    <x-loan-status-badge :status="$loan->status" />
                                 </td>
                                 <td class="py-3.5 px-4 text-right">
                                     @if ($loan->status === 'pending')
@@ -147,40 +135,15 @@
         </div>
 
         {{-- Modal Konfirmasi Batal Peminjaman --}}
-        <div x-show="cancelModalOpen" x-cloak
-            class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-            <div class="bg-white rounded-2xl p-6 sm:p-8 w-full max-w-md shadow-xl border border-slate-100 space-y-4"
-                @click.outside="cancelModalOpen = false">
-                <div class="flex items-start gap-4">
-                    <div class="p-3 rounded-2xl bg-rose-50 text-rose-600 shrink-0">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                        </svg>
-                    </div>
-                    <div>
-                        <h3 class="text-lg font-extrabold text-slate-900">Batalkan Peminjaman</h3>
-                        <p class="text-xs text-slate-500 font-medium mt-1 leading-relaxed">
-                            Apakah Anda yakin ingin membatalkan pengajuan peminjaman untuk buku <strong
-                                class="text-slate-800" x-text="'\'' + bookTitle + '\''"></strong>?
-                        </p>
-                    </div>
-                </div>
-
-                <form method="POST" :action="cancelAction" class="flex justify-end gap-2 pt-2">
-                    @csrf
-                    @method('PATCH')
-                    <button type="button" @click="cancelModalOpen = false"
-                        class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold text-xs hover:bg-slate-50 transition-colors">
-                        Tidak, Kembali
-                    </button>
-                    <button type="submit"
-                        class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-2xs transition-colors">
-                        Ya, Batalkan
-                    </button>
-                </form>
-            </div>
-        </div>
+        <x-confirm-modal
+            open-var="cancelModalOpen"
+            action-var="cancelAction"
+            message-expr="'Apakah Anda yakin ingin membatalkan pengajuan peminjaman untuk buku \'' + bookTitle + '\'?'"
+            title="Batalkan Peminjaman"
+            variant="rose"
+            cancel-label="Tidak, Kembali"
+            confirm-label="Ya, Batalkan"
+        />
 
     </div>
 @endsection

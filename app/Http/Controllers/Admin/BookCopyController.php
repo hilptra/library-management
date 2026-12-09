@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UpdateBookCopyRequest;
 use App\Models\Book;
 use App\Models\BookCopy;
 use Illuminate\Http\Request;
@@ -70,15 +71,30 @@ class BookCopyController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, BookCopy $copy)
+    public function update(UpdateBookCopyRequest $request, BookCopy $copy)
     {
-        $request->validate([
-            'status' => 'required|in:available,reserved,borrowed,damaged,lost',
-        ]);
+        $newStatus = $request->validated('status');
 
-        $copy->update([
-            'status' => $request->status,
-        ]);
+        $errorMessage = DB::transaction(function () use ($copy, $newStatus) {
+            $lockedCopy = BookCopy::whereKey($copy->id)->lockForUpdate()->firstOrFail();
+
+            if (in_array($lockedCopy->status, ['borrowed', 'reserved'], true)
+                || $lockedCopy->loans()->active()->exists()) {
+                return 'Status eksemplar tidak dapat diubah secara manual karena sedang dipinjam atau memiliki pengajuan aktif.';
+            }
+
+            if (in_array($newStatus, ['borrowed', 'reserved'], true)) {
+                return 'Status dipinjam atau dipesan hanya dapat diubah melalui transaksi peminjaman.';
+            }
+
+            $lockedCopy->update(['status' => $newStatus]);
+
+            return null;
+        });
+
+        if ($errorMessage !== null) {
+            return redirect()->route('books.show', $copy->book)->with('error', $errorMessage);
+        }
 
         return redirect()->route('books.show', $copy->book)->with('success', 'Status eksemplar berhasil diperbarui');
     }

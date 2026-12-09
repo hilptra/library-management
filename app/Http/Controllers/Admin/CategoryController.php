@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreCategoryRequest;
+use App\Http\Requests\Admin\UpdateCategoryRequest;
 use App\Models\Category;
 use Illuminate\Http\Request;
 
@@ -23,28 +25,20 @@ class CategoryController extends Controller
     }
 
     // Menyimpan kategori baru
-    public function store(Request $request)
+    public function store(StoreCategoryRequest $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255|unique:categories,name',
-        ]);
-
         Category::create([
-            'name' => $request->name,
+            'name' => $request->validated('name'),
         ]);
 
         return redirect()->back()->with('success', 'Kategori berhasil ditambahkan');
     }
 
     // Memperbarui kategori
-    public function update(Request $request, Category $category)
+    public function update(UpdateCategoryRequest $request, Category $category)
     {
-        $request->validate([
-            'name' => 'required|string|max:255|unique:categories,name,'.$category->id,
-        ]);
-
         $category->update([
-            'name' => $request->name,
+            'name' => $request->validated('name'),
         ]);
 
         return redirect()->back()->with('success', 'Kategori berhasil diperbarui');

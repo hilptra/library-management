@@ -3,10 +3,18 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreBookRequest;
+use App\Http\Requests\Admin\UpdateBookRequest;
 use App\Models\Book;
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
+use Throwable;
 
 class BookController extends Controller
 {
@@ -15,27 +23,12 @@ class BookController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Book::with('categories', 'copies')
-            ->withAvg('reviews', 'rating')
-            ->withCount('reviews');
+        $books = Book::withCatalogStats()
+            ->filter($request->input('search'), (array) $request->input('categories', []), includeIsbn: true)
+            ->latest()
+            ->paginate(10)
+            ->appends($request->query());
 
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', '%'.$search.'%')
-                    ->orWhere('author', 'like', '%'.$search.'%')
-                    ->orWhere('isbn', 'like', '%'.$search.'%')
-                    ->orWhere('publisher', 'like', '%'.$search.'%');
-            });
-        }
-
-        if ($request->filled('categories')) {
-            $query->whereHas('categories', function ($q) use ($request) {
-                $q->whereIn('categories.id', $request->categories);
-            });
-        }
-
-        $books = $query->latest()->paginate(10)->appends($request->query());
         $categories = Category::orderBy('name')->get();
 
         return view('admin.book.index', compact('books', 'categories'));
@@ -51,31 +44,85 @@ class BookController extends Controller
         return view('admin.book.create', compact('categories'));
     }
 
+    private function storeCoverImage(Request $request): ?string
+    {
+        if (! $request->hasFile('cover_image')) {
+            return null;
+        }
+
+        $path = $request->file('cover_image')->store('covers', 'public');
+
+        if ($path === false || $path === '') {
+            Log::error('Gagal mengunggah file cover buku ke storage public.', [
+                'actor_id' => Auth::id(),
+            ]);
+
+            throw new RuntimeException('Gagal mengunggah file cover buku.');
+        }
+
+        return $path;
+    }
+
+    private function deleteCoverSafely(?string $path, int $bookId, string $context): void
+    {
+        if (! $path) {
+            return;
+        }
+
+        try {
+            $deleted = Storage::disk('public')->delete($path);
+
+            if (! $deleted) {
+                Log::warning("Gagal menghapus file cover saat {$context}.", [
+                    'book_id' => $bookId,
+                    'cover' => $path,
+                ]);
+            }
+        } catch (Throwable $e) {
+            Log::warning("Gagal menghapus file cover saat {$context}.", [
+                'book_id' => $bookId,
+                'cover' => $path,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreBookRequest $request)
     {
-        $validate = $request->validate([
-            'title' => 'required|string|max:255',
-            'author' => 'required|string|max:255',
-            'isbn' => 'required|string|unique:books,isbn',
-            'publisher' => 'nullable|string|max:255',
-            'published_year' => 'required|integer|min:1900|max:'.date('Y'),
-            'description' => 'nullable|string',
-            'cover_image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-            'categories' => 'nullable|array',
-            'categories.*' => 'exists:categories,id',
-        ]);
+        $data = Arr::except($request->validated(), ['categories', 'cover_image']);
 
-        if ($request->hasFile('cover_image')) {
-            $validate['cover_image'] = $request->file('cover_image')->store('covers', 'public');
+        try {
+            $newCoverPath = $this->storeCoverImage($request);
+        } catch (RuntimeException) {
+            return back()->withInput()->with('error', 'Gagal mengunggah file cover buku. Silakan coba lagi.');
         }
 
-        $book = Book::create($validate);
+        if ($newCoverPath !== null) {
+            $data['cover_image'] = $newCoverPath;
+        }
 
-        if ($request->has('categories')) {
-            $book->categories()->attach($request->categories);
+        try {
+            DB::transaction(function () use ($data, $request) {
+                $book = Book::create($data);
+
+                if ($request->has('categories')) {
+                    $book->categories()->attach($request->categories);
+                }
+            });
+        } catch (Throwable $e) {
+            if ($newCoverPath !== null) {
+                $this->deleteCoverSafely($newCoverPath, 0, 'rollback tambah buku');
+            }
+
+            Log::error('Gagal menyimpan buku baru.', [
+                'actor_id' => Auth::id(),
+                'error' => $e->getMessage(),
+            ]);
+
+            throw $e;
         }
 
         return redirect()->route('books.index')->with('success', 'Buku berhasil ditambahkan');
@@ -105,29 +152,43 @@ class BookController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Book $book)
+    public function update(UpdateBookRequest $request, Book $book)
     {
-        $validate = $request->validate([
-            'title' => 'required|string|max:255',
-            'author' => 'required|string|max:255',
-            'isbn' => 'required|string|unique:books,isbn,'.$book->id,
-            'publisher' => 'nullable|string|max:255',
-            'published_year' => 'required|integer|min:1900|max:'.date('Y'),
-            'description' => 'nullable|string',
-            'cover_image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-            'categories' => 'nullable|array',
-            'categories.*' => 'exists:categories,id',
-        ]);
+        $data = Arr::except($request->validated(), ['categories', 'cover_image']);
+        $oldCoverPath = $book->cover_image;
 
-        if ($request->hasFile('cover_image')) {
-            if ($book->cover_image) {
-                Storage::disk('public')->delete($book->cover_image);
-            }
-            $validate['cover_image'] = $request->file('cover_image')->store('covers', 'public');
+        try {
+            $newCoverPath = $this->storeCoverImage($request);
+        } catch (RuntimeException) {
+            return back()->withInput()->with('error', 'Gagal mengunggah file cover buku. Silakan coba lagi.');
         }
 
-        $book->update($validate);
-        $book->categories()->sync($request->categories ?? []);
+        if ($newCoverPath !== null) {
+            $data['cover_image'] = $newCoverPath;
+        }
+
+        try {
+            DB::transaction(function () use ($book, $data, $request) {
+                $book->update($data);
+                $book->categories()->sync($request->categories ?? []);
+            });
+        } catch (Throwable $e) {
+            if ($newCoverPath !== null) {
+                $this->deleteCoverSafely($newCoverPath, $book->id, 'rollback update buku');
+            }
+
+            Log::error('Gagal memperbarui data buku.', [
+                'book_id' => $book->id,
+                'actor_id' => Auth::id(),
+                'error' => $e->getMessage(),
+            ]);
+
+            throw $e;
+        }
+
+        if ($newCoverPath !== null && $oldCoverPath) {
+            $this->deleteCoverSafely($oldCoverPath, $book->id, 'update buku');
+        }
 
         return redirect()->route('books.index')->with('success', 'Buku berhasil diupdate');
     }
@@ -147,11 +208,18 @@ class BookController extends Controller
         }
 
         $coverImage = $book->cover_image;
-        $book->delete();
+        $bookId = $book->id;
 
-        if ($coverImage) {
-            Storage::disk('public')->delete($coverImage);
-        }
+        DB::transaction(function () use ($book) {
+            $book->delete();
+        });
+
+        $this->deleteCoverSafely($coverImage, $bookId, 'penghapusan buku');
+
+        Log::info('Buku dihapus oleh admin.', [
+            'book_id' => $bookId,
+            'actor_id' => Auth::id(),
+        ]);
 
         return redirect()->route('books.index')->with('success', 'Buku berhasil dihapus');
     }

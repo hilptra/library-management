@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -34,6 +35,26 @@ class Loan extends Model
     public function bookCopy()
     {
         return $this->belongsTo(BookCopy::class);
+    }
+
+    public function scopePending(Builder $query): Builder
+    {
+        return $query->where('status', 'pending');
+    }
+
+    public function scopeBorrowed(Builder $query): Builder
+    {
+        return $query->where('status', 'borrowed');
+    }
+
+    public function scopeReturned(Builder $query): Builder
+    {
+        return $query->where('status', 'returned');
+    }
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->whereIn('status', ['pending', 'borrowed']);
     }
 
     public function statusBadgeClass(): string

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -62,5 +63,40 @@ class Book extends Model
         }
 
         return $this->reviews()->count();
+    }
+
+    public function scopeWithReviewStats(Builder $query): Builder
+    {
+        return $query->withAvg('reviews', 'rating')
+            ->withCount('reviews');
+    }
+
+    public function scopeWithCatalogStats(Builder $query): Builder
+    {
+        return $query->with(['categories', 'copies'])
+            ->withReviewStats();
+    }
+
+    public function scopeFilter(Builder $query, ?string $search = null, array $categoryIds = [], bool $includeIsbn = false): Builder
+    {
+        if (filled($search)) {
+            $query->where(function (Builder $q) use ($search, $includeIsbn) {
+                $q->where('title', 'like', '%'.$search.'%')
+                    ->orWhere('author', 'like', '%'.$search.'%')
+                    ->orWhere('publisher', 'like', '%'.$search.'%');
+
+                if ($includeIsbn) {
+                    $q->orWhere('isbn', 'like', '%'.$search.'%');
+                }
+            });
+        }
+
+        if (! empty($categoryIds)) {
+            $query->whereHas('categories', function (Builder $q) use ($categoryIds) {
+                $q->whereIn('categories.id', $categoryIds);
+            });
+        }
+
+        return $query;
     }
 }

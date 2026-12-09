@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UpdateMemberRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 
 class UserController extends Controller
 {
@@ -14,7 +17,7 @@ class UserController extends Controller
      */
     public function index(Request $request)
     {
-        $query = User::where('role', 'member');
+        $query = User::members();
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -53,21 +56,11 @@ class UserController extends Controller
     }
 
     /**
-     * Pastikan target user adalah member dan bukan akun admin yang sedang login.
-     */
-    private function ensureManageableMember(User $user): void
-    {
-        if ($user->id === Auth::id() || $user->role !== 'member') {
-            abort(403, 'Anda tidak memiliki akses untuk mengelola akun ini.');
-        }
-    }
-
-    /**
      * Display the specified resource.
      */
     public function show(User $user)
     {
-        $this->ensureManageableMember($user);
+        Gate::authorize('manageMember', $user);
 
         $user->load('loans.bookCopy.book');
 
@@ -92,19 +85,11 @@ class UserController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, User $user)
+    public function update(UpdateMemberRequest $request, User $user)
     {
-        $this->ensureManageableMember($user);
+        Gate::authorize('manageMember', $user);
 
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:20',
-        ]);
-
-        $user->update([
-            'name' => $request->name,
-            'phone' => $request->phone,
-        ]);
+        $user->update($request->validated());
 
         return back()->with('success', 'Data member berhasil diperbarui.');
     }
@@ -119,11 +104,17 @@ class UserController extends Controller
 
     public function toggleStatus(User $user)
     {
-        $this->ensureManageableMember($user);
+        Gate::authorize('manageMember', $user);
 
         $newStatus = $user->status === 'active' ? 'suspended' : 'active';
         $user->status = $newStatus;
         $user->save();
+
+        Log::info('Status akun member diubah oleh admin.', [
+            'target_user_id' => $user->id,
+            'new_status' => $newStatus,
+            'actor_id' => Auth::id(),
+        ]);
 
         $message = $newStatus === 'suspended'
             ? 'Member berhasil di-suspend.'

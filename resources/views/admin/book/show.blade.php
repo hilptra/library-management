@@ -104,19 +104,26 @@
                                 <tr class="hover:bg-slate-50/50 transition-colors">
                                     <td class="py-3.5 px-4 font-bold text-slate-900">{{ $copy->inventory_code }}</td>
                                     <td class="py-3.5 px-4">
-                                        <form action="{{ route('copies.update', $copy) }}" method="POST"
-                                            class="inline-block">
-                                            @csrf
-                                            @method('PUT')
-                                            <select name="status" onchange="this.form.submit()"
-                                                class="border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
-                                                @foreach (['available', 'reserved', 'borrowed', 'damaged', 'lost'] as $status)
-                                                    <option value="{{ $status }}" @selected($copy->status === $status)>
-                                                        {{ ucfirst($status) }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                        </form>
+                                        @if (in_array($copy->status, ['reserved', 'borrowed']))
+                                            <span
+                                                class="inline-block px-2.5 py-1 rounded-lg text-xs font-semibold border {{ $copy->status === 'borrowed' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-amber-50 text-amber-700 border-amber-200' }}">
+                                                {{ ucfirst($copy->status) }}
+                                            </span>
+                                        @else
+                                            <form action="{{ route('copies.update', $copy) }}" method="POST"
+                                                class="inline-block">
+                                                @csrf
+                                                @method('PUT')
+                                                <select name="status" onchange="this.form.submit()"
+                                                    class="border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                                                    @foreach (['available', 'damaged', 'lost'] as $status)
+                                                        <option value="{{ $status }}" @selected($copy->status === $status)>
+                                                            {{ ucfirst($status) }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                            </form>
+                                        @endif
                                     </td>
                                     <td class="py-3.5 px-4 text-right">
                                         <button type="button"

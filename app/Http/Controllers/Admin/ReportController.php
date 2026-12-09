@@ -3,25 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ReportFilterRequest;
 use App\Models\Book;
 use App\Models\Loan;
 use Carbon\Carbon;
-use Illuminate\Http\Request;
 
 class ReportController extends Controller
 {
-    private function getDateRange(Request $request): array
+    private function getDateRange(ReportFilterRequest $request): array
     {
-        $rules = [
-            'date_from' => ['nullable', 'date'],
-            'date_to' => ['nullable', 'date'],
-        ];
-
-        if ($request->filled('date_from')) {
-            $rules['date_to'][] = 'after_or_equal:date_from';
-        }
-
-        $validated = $request->validate($rules);
+        $validated = $request->validated();
 
         $dateFrom = ! empty($validated['date_from'])
             ? Carbon::parse($validated['date_from'])->startOfDay()
@@ -34,7 +25,7 @@ class ReportController extends Controller
         return [$dateFrom, $dateTo];
     }
 
-    public function index(Request $request)
+    public function index(ReportFilterRequest $request)
     {
         [$dateFrom, $dateTo] = $this->getDateRange($request);
 
@@ -97,7 +88,7 @@ class ReportController extends Controller
         return $string;
     }
 
-    public function export(Request $request)
+    public function export(ReportFilterRequest $request)
     {
         [$dateFrom, $dateTo] = $this->getDateRange($request);
 

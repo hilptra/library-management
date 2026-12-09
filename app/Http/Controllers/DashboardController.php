@@ -13,9 +13,9 @@ class DashboardController extends Controller
     public function admin()
     {
         $totalBooksCount = Book::count();
-        $activeMembersCount = User::where('role', 'member')->where('status', 'active')->count();
-        $booksBorrowedCount = Loan::where('status', 'borrowed')->count();
-        $overdueReturnsCount = Loan::where('status', 'borrowed')
+        $activeMembersCount = User::members()->active()->count();
+        $booksBorrowedCount = Loan::borrowed()->count();
+        $overdueReturnsCount = Loan::borrowed()
             ->where('due_date', '<', now()->toDateString())
             ->count();
 
@@ -24,7 +24,7 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-        $newRegistrations = User::where('role', 'member')
+        $newRegistrations = User::members()
             ->latest()
             ->take(4)
             ->get();
@@ -51,21 +51,17 @@ class DashboardController extends Controller
 
         $activeLoans = Loan::with(['bookCopy.book'])
             ->where('user_id', $user->id)
-            ->where('status', 'borrowed')
+            ->borrowed()
             ->orderBy('due_date', 'asc')
             ->get();
 
-        $latestBooks = Book::with(['categories', 'copies'])
-            ->withAvg('reviews', 'rating')
-            ->withCount('reviews')
+        $latestBooks = Book::withCatalogStats()
             ->latest()
             ->take(6)
             ->get();
 
         $wishlistBooks = $user->wishlistedBooks()
-            ->with(['categories', 'copies'])
-            ->withAvg('reviews', 'rating')
-            ->withCount('reviews')
+            ->with('copies')
             ->latest('wishlists.created_at')
             ->take(4)
             ->get();
