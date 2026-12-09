@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class UserController extends Controller
 {
@@ -52,9 +53,22 @@ class UserController extends Controller
     }
 
     /**
+     * Pastikan target user adalah member dan bukan akun admin yang sedang login.
+     */
+    private function ensureManageableMember(User $user): void
+    {
+        if ($user->id === Auth::id() || $user->role !== 'member') {
+            abort(403, 'Anda tidak memiliki akses untuk mengelola akun ini.');
+        }
+    }
+
+    /**
      * Display the specified resource.
      */
-    public function show(User $user) {
+    public function show(User $user)
+    {
+        $this->ensureManageableMember($user);
+
         $user->load('loans.bookCopy.book');
 
         $loanStats = [
@@ -80,6 +94,8 @@ class UserController extends Controller
      */
     public function update(Request $request, User $user)
     {
+        $this->ensureManageableMember($user);
+
         $request->validate([
             'name' => 'required|string|max:255',
             'phone' => 'nullable|string|max:20',
@@ -103,8 +119,11 @@ class UserController extends Controller
 
     public function toggleStatus(User $user)
     {
+        $this->ensureManageableMember($user);
+
         $newStatus = $user->status === 'active' ? 'suspended' : 'active';
-        $user->update(['status' => $newStatus]);
+        $user->status = $newStatus;
+        $user->save();
 
         $message = $newStatus === 'suspended'
             ? 'Member berhasil di-suspend.'

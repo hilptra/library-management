@@ -57,6 +57,7 @@
                         @include('member.partials.wishlist-button', [
                             'book' => $book,
                             'variant' => 'detail',
+                            'isWishlisted' => $isWishlisted,
                         ])
                         <button type="button"
                             onclick="if(navigator.share){navigator.share({title:'{{ addslashes($book->title) }}',url:window.location.href})}else{navigator.clipboard.writeText(window.location.href);alert('Tautan buku berhasil disalin!')}"

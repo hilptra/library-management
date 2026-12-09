@@ -8,12 +8,17 @@ use App\Models\Setting;
 use App\Notifications\LoanStatusChanged;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class LoanController extends Controller
 {
     public function index(Request $request)
     {
-        $status = $request->query('status', 'pending');
+        $validated = $request->validate([
+            'status' => ['nullable', 'string', Rule::in(['pending', 'borrowed', 'returned', 'rejected', 'cancelled'])],
+        ]);
+
+        $status = $validated['status'] ?? 'pending';
 
         $loans = Loan::with(['user', 'bookCopy.book'])
             ->where('status', $status)

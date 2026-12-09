@@ -103,7 +103,11 @@
 
                                 {{-- Floating Remove from Wishlist Button --}}
                                 <div class="absolute top-2.5 right-2.5 z-10">
-                                    @include('member.partials.wishlist-button', ['book' => $book, 'variant' => 'card-float'])
+                                    @include('member.partials.wishlist-button', [
+                                        'book' => $book,
+                                        'variant' => 'card-float',
+                                        'isWishlisted' => true,
+                                    ])
                                 </div>
 
                                 {{-- Availability Badge --}}

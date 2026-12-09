@@ -23,13 +23,15 @@ class RegisterController extends Controller
             'phone' => 'nullable|string|max:20',
         ]);
 
-        $user = User::create([
+        $user = new User([
             'name' => $validate['name'],
             'email' => $validate['email'],
             'password' => $validate['password'],
             'phone' => $validate['phone'] ?? null,
-            'role' => 'member',
         ]);
+        $user->role = 'member';
+        $user->status = 'active';
+        $user->save();
 
         Auth::login($user);
 

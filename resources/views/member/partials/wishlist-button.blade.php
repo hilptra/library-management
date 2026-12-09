@@ -1,6 +1,6 @@
 @php
     $variant = $variant ?? 'icon';
-    $isWishlisted = isset($isWishlisted) ? $isWishlisted : (Auth::check() && Auth::user()->wishlistedBooks->contains('id', $book->id));
+    $isWishlisted = $isWishlisted ?? (Auth::check() && Auth::user()->wishlistedBooks()->where('books.id', $book->id)->exists());
 @endphp
 
 @if ($variant === 'detail')

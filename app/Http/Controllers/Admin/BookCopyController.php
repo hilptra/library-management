@@ -89,6 +89,16 @@ class BookCopyController extends Controller
     public function destroy(BookCopy $copy)
     {
         $book = $copy->book;
+
+        if (in_array($copy->status, ['borrowed', 'reserved'], true)
+            || $copy->loans()->whereIn('status', ['pending', 'borrowed'])->exists()) {
+            return redirect()->route('books.show', $book)->with('error', 'Eksemplar tidak dapat dihapus karena sedang dipinjam atau dipesan.');
+        }
+
+        if ($copy->loans()->exists()) {
+            return redirect()->route('books.show', $book)->with('error', 'Eksemplar tidak dapat dihapus karena memiliki riwayat peminjaman.');
+        }
+
         $copy->delete();
 
         return redirect()->route('books.show', $book)->with('success', 'Eksemplar buku berhasil dihapus');

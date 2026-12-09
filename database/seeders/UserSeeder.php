@@ -10,24 +10,26 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        User::firstOrCreate(
-            ['email' => 'admin@example.com'],
-            [
+        $admin = User::firstOrNew(['email' => 'admin@example.com']);
+        if (! $admin->exists) {
+            $admin->forceFill([
                 'name' => 'Admin',
                 'password' => Hash::make('admin123'),
                 'role' => 'admin',
+                'status' => 'active',
                 'phone' => '08123456789',
-            ]
-        );
+            ])->save();
+        }
 
-        User::firstOrCreate(
-            ['email' => 'member@gmail.com'],
-            [
+        $member = User::firstOrNew(['email' => 'member@gmail.com']);
+        if (! $member->exists) {
+            $member->forceFill([
                 'name' => 'Member',
                 'password' => Hash::make('password'),
                 'role' => 'member',
+                'status' => 'active',
                 'phone' => '089123456789',
-            ]
-        );
+            ])->save();
+        }
     }
 }

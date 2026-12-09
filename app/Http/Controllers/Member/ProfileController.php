@@ -25,7 +25,25 @@ class ProfileController extends Controller
         $result = $writer->write($qrCode);
         $qrImage = $result->getDataUri();
 
-        return view('member.profile.index', compact('qrImage'));
+        $loanStats = $user->loans()
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw("SUM(CASE WHEN status = 'borrowed' THEN 1 ELSE 0 END) as active")
+            ->selectRaw("SUM(CASE WHEN status = 'returned' THEN 1 ELSE 0 END) as returned")
+            ->selectRaw("SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) as cancelled")
+            ->first();
+
+        $totalLoans = (int) ($loanStats->total ?? 0);
+        $activeLoans = (int) ($loanStats->active ?? 0);
+        $returnedLoans = (int) ($loanStats->returned ?? 0);
+        $cancelledLoans = (int) ($loanStats->cancelled ?? 0);
+
+        return view('member.profile.index', compact(
+            'qrImage',
+            'totalLoans',
+            'activeLoans',
+            'returnedLoans',
+            'cancelledLoans'
+        ));
     }
 
     public function edit()

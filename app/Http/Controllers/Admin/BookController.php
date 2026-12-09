@@ -20,10 +20,13 @@ class BookController extends Controller
             ->withCount('reviews');
 
         if ($request->filled('search')) {
-            $query->where('title', 'like', '%'.$request->search.'%')
-                ->orWhere('author', 'like', '%'.$request->search.'%')
-                ->orWhere('isbn', 'like', '%'.$request->search.'%')
-                ->orWhere('publisher', 'like', '%'.$request->search.'%');
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', '%'.$search.'%')
+                    ->orWhere('author', 'like', '%'.$search.'%')
+                    ->orWhere('isbn', 'like', '%'.$search.'%')
+                    ->orWhere('publisher', 'like', '%'.$search.'%');
+            });
         }
 
         if ($request->filled('categories')) {
@@ -134,12 +137,22 @@ class BookController extends Controller
      */
     public function destroy(Book $book)
     {
-        if ($book->cover_image) {
-            Storage::disk('public')->delete($book->cover_image);
+        if ($book->copies()->whereIn('status', ['borrowed', 'reserved'])->exists()
+            || $book->copies()->whereHas('loans', fn ($q) => $q->whereIn('status', ['pending', 'borrowed']))->exists()) {
+            return redirect()->route('books.index')->with('error', 'Buku tidak dapat dihapus karena masih ada eksemplar yang sedang dipinjam atau dipesan.');
         }
 
+        if ($book->copies()->whereHas('loans')->exists()) {
+            return redirect()->route('books.index')->with('error', 'Buku tidak dapat dihapus karena memiliki riwayat transaksi peminjaman.');
+        }
+
+        $coverImage = $book->cover_image;
         $book->delete();
 
-        return redirect()->route('books.index')->with('success','Buku berhasil dihapus');
+        if ($coverImage) {
+            Storage::disk('public')->delete($coverImage);
+        }
+
+        return redirect()->route('books.index')->with('success', 'Buku berhasil dihapus');
     }
 }

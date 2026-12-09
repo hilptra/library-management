@@ -70,6 +70,8 @@ class DashboardController extends Controller
             ->take(4)
             ->get();
 
-        return view('member.dashboard', compact('activeLoans', 'latestBooks', 'wishlistBooks', 'settings'));
+        $wishlistedBookIds = $user->wishlistedBooks()->pluck('books.id')->all();
+
+        return view('member.dashboard', compact('activeLoans', 'latestBooks', 'wishlistBooks', 'wishlistedBookIds', 'settings'));
     }
 }

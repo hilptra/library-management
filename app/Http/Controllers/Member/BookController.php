@@ -34,8 +34,9 @@ class BookController extends Controller
 
         $books = $query->latest()->paginate(10)->appends($request->query());
         $categories = Category::orderBy('name')->get();
+        $wishlistedBookIds = Auth::user()->wishlistedBooks()->pluck('books.id')->all();
 
-        return view('member.book.index', compact('books', 'categories'));
+        return view('member.book.index', compact('books', 'categories', 'wishlistedBookIds'));
     }
 
     public function show(Book $book)
@@ -51,17 +52,20 @@ class BookController extends Controller
             ->exists();
 
         $myReview = Review::where('user_id', Auth::id())->where('book_id', $book->id)->first();
+        $isWishlisted = Auth::user()->wishlistedBooks()->where('books.id', $book->id)->exists();
 
         $relatedBooks = Book::whereHas('categories', function ($q) use ($book) {
                 $q->whereIn('categories.id', $book->categories->pluck('id'));
             })
             ->where('id', '!=', $book->id)
             ->with('categories', 'copies')
+            ->withAvg('reviews', 'rating')
+            ->withCount('reviews')
             ->take(3)
             ->get();
 
         return view('member.book.show', compact(
-            'book', 'availableCount', 'totalCopies', 'hasReturnedLoan', 'myReview', 'relatedBooks'
+            'book', 'availableCount', 'totalCopies', 'hasReturnedLoan', 'myReview', 'isWishlisted', 'relatedBooks'
         ));
     }
 }

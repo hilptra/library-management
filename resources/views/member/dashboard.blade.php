@@ -293,7 +293,11 @@
                                     </div>
                                 @endif
                                 <div class="absolute top-2 right-2 z-10">
-                                    @include('member.partials.wishlist-button', ['book' => $book, 'variant' => 'card-float'])
+                                    @include('member.partials.wishlist-button', [
+                                        'book' => $book,
+                                        'variant' => 'card-float',
+                                        'isWishlisted' => in_array($book->id, $wishlistedBookIds),
+                                    ])
                                 </div>
                             </div>
 

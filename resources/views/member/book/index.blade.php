@@ -146,6 +146,7 @@
                                     @include('member.partials.wishlist-button', [
                                         'book' => $book,
                                         'variant' => 'card-float',
+                                        'isWishlisted' => in_array($book->id, $wishlistedBookIds),
                                     ])
                                 </div>
 

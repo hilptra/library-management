@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class Setting extends Model
 {
@@ -11,17 +12,23 @@ class Setting extends Model
         'value',
     ];
 
+    private static function cacheKey(string $key): string
+    {
+        return "settings.{$key}";
+    }
+
     public static function get(string $key, $default = null)
     {
+        $value = Cache::rememberForever(static::cacheKey($key), function () use ($key) {
+            return static::where('key', $key)->value('value');
+        });
 
-        $setting = static::where('key', $key)->first();
-
-        return $setting ? $setting->value : $default;
+        return $value ?? $default;
     }
 
     public static function set(string $key, $value): void
     {
-
         static::updateOrCreate(['key' => $key], ['value' => $value]);
+        Cache::forget(static::cacheKey($key));
     }
 }

@@ -9,8 +9,8 @@ class SettingSeeder extends Seeder
 {
     public function run(): void
     {
-        Setting::updateOrCreate(['key' => 'fine_per_day'], ['value' => '1000']);
-        Setting::updateOrCreate(['key' => 'loan_duration_days'], ['value' => '7']);
-        Setting::updateOrCreate(['key' => 'max_active_loans'], ['value' => '3']);
+        Setting::set('fine_per_day', '1000');
+        Setting::set('loan_duration_days', '7');
+        Setting::set('max_active_loans', '3');
     }
 }

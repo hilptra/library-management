@@ -89,13 +89,6 @@
         </div>
 
         {{-- Stats Cards Grid --}}
-        @php
-            $totalLoans = Auth::user()->loans()->count();
-            $activeLoans = Auth::user()->loans()->where('status', 'borrowed')->count();
-            $returnedLoans = Auth::user()->loans()->where('status', 'returned')->count();
-            $cancelledLoans = Auth::user()->loans()->where('status', 'cancelled')->count();
-        @endphp
-
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
             {{-- Total Peminjaman --}}
             <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-100/90 flex items-center justify-between">
