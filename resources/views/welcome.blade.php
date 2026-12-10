@@ -122,7 +122,7 @@
                             <div
                                 class="relative overflow-hidden rounded-xl bg-emerald-50 mb-3 aspect-3/4 flex items-center justify-center">
                                 <span
-                                    class="absolute top-2 right-2 bg-emerald-100/90 backdrop-blur-xs text-[#174e2d] text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider z-10 shadow-2xs">
+                                    class="absolute top-2 right-2 bg-emerald-100 text-[#174e2d] text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider z-10 shadow-2xs">
                                     {{ $index % 2 == 0 ? 'TERPOPULER' : 'REKOMENDASI' }}
                                 </span>
 
@@ -165,7 +165,7 @@
                             <div
                                 class="relative overflow-hidden rounded-xl bg-emerald-50 mb-3 aspect-3/4 flex items-center justify-center">
                                 <span
-                                    class="absolute top-2 right-2 bg-emerald-100/90 backdrop-blur-xs text-[#174e2d] text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider z-10 shadow-2xs">
+                                    class="absolute top-2 right-2 bg-emerald-100 text-[#174e2d] text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase tracking-wider z-10 shadow-2xs">
                                     {{ $book['badge'] }}
                                 </span>
 
