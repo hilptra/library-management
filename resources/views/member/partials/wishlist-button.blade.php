@@ -27,7 +27,7 @@
     <form action="{{ route('member.wishlist.toggle', $book) }}" method="POST" class="inline-flex">
         @csrf
         <button type="submit"
-            class="w-8 h-8 rounded-full backdrop-blur-md shadow-xs flex items-center justify-center transition-all duration-200 {{ $isWishlisted ? 'bg-white/95 text-rose-500 hover:scale-110 shadow-rose-200' : 'bg-white/90 text-slate-400 hover:text-rose-500 hover:bg-white hover:scale-110' }}"
+            class="w-8 h-8 rounded-full shadow-xs flex items-center justify-center transition-colors duration-150 {{ $isWishlisted ? 'bg-white text-rose-500 shadow-rose-200' : 'bg-white text-slate-400 hover:text-rose-500' }}"
             title="{{ $isWishlisted ? 'Hapus dari Daftar Keinginan' : 'Tambah ke Daftar Keinginan' }}">
             @if ($isWishlisted)
                 <svg class="w-4 h-4 text-rose-500" fill="currentColor" viewBox="0 0 24 24">

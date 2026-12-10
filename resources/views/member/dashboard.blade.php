@@ -269,7 +269,7 @@
                     @php
                         $avail = $book->copies ? $book->copies->where('status', 'available')->count() : 0;
                     @endphp
-                    <div class="relative bg-white rounded-2xl p-3 sm:p-3.5 shadow-2xs border border-slate-100/90 hover:shadow-lg hover:border-emerald-300 transition-all duration-300 flex flex-col justify-between group">
+                    <div class="relative bg-white rounded-2xl p-3 sm:p-3.5 shadow-2xs border border-slate-100/90 hover:shadow-lg hover:border-emerald-300 transition-shadow duration-200 flex flex-col justify-between group">
                         <div>
                             {{-- Cover --}}
                             <div class="relative rounded-xl overflow-hidden bg-slate-50 mb-3 h-40 sm:h-auto sm:aspect-3/4 flex items-center justify-center border border-slate-100 shadow-2xs">

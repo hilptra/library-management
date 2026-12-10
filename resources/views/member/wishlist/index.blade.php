@@ -72,7 +72,7 @@
                         $availableCount = $book->copies ? $book->copies->where('status', 'available')->count() : 0;
                         $totalCopies = $book->copies ? $book->copies->count() : 0;
                     @endphp
-                    <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-xs border border-slate-100/90 hover:shadow-lg hover:border-emerald-200 transition-all duration-300 flex flex-col justify-between group relative">
+                    <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-xs border border-slate-100/90 hover:shadow-lg hover:border-emerald-200 transition-shadow duration-200 flex flex-col justify-between group relative">
                         <div>
                             {{-- Cover Container with Wishlist & Status Badges --}}
                             <div class="relative rounded-xl overflow-hidden bg-slate-50 mb-3 h-40 sm:h-auto sm:aspect-3/4 flex items-center justify-center border border-slate-100 shadow-2xs">
@@ -99,14 +99,14 @@
                                 </div>
 
                                 {{-- Availability Badge --}}
-                                <div class="absolute bottom-2.5 left-2.5 z-10">
+                                <div class="absolute bottom-2.5 left-2.5 z-10 pointer-events-none">
                                     @if ($availableCount > 0)
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-600/90 text-white text-[10px] font-bold rounded-full backdrop-blur-xs shadow-xs">
-                                            <span class="w-1.5 h-1.5 bg-white rounded-full animate-pulse"></span>
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-600 text-white text-[10px] font-bold rounded-full shadow-xs">
+                                            <span class="w-1.5 h-1.5 bg-white rounded-full"></span>
                                             Sisa {{ $availableCount }} Eks
                                         </span>
                                     @else
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-800/80 text-white text-[10px] font-bold rounded-full backdrop-blur-xs shadow-xs">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-800 text-white text-[10px] font-bold rounded-full shadow-xs">
                                             <span class="w-1.5 h-1.5 bg-red-400 rounded-full"></span>
                                             Dipinjam
                                         </span>
